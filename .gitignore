@@ -1,0 +1,12 @@
+# Project Xcode dibuat oleh XcodeGen dari project.yml (di CI)
+*.xcodeproj
+*.xcworkspace
+# Info.plist dibuat XcodeGen dari properties di project.yml
+Sources/Info.plist
+Tests/Info.plist
+# Output build
+build/
+DerivedData/
+Payload/
+*.ipa
+.DS_Store

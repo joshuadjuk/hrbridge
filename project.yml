@@ -1,0 +1,47 @@
+name: HRBridge
+options:
+  bundleIdPrefix: com.joshuadjuk        # ganti bila perlu; jangan sering diganti (batas App ID Apple ID gratis)
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  HRBridge:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.joshuadjuk.hrbridge
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: HRBridge
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIBackgroundModes: [bluetooth-central]
+        NSBluetoothAlwaysUsageDescription: "Membaca detak jantung dari XWatch H4"
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  HRBridgeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    info:
+      path: Tests/Info.plist
+      properties: {}
+    dependencies:
+      - target: HRBridge
+schemes:
+  HRBridge:
+    build:
+      targets:
+        HRBridge: all
+    test:
+      targets: [HRBridgeTests]
