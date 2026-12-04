@@ -1,0 +1,23 @@
+# Build alternatif di Codemagic (mesin macOS gratis, tanpa kartu).
+# Langkahnya sama dengan .github/workflows/build.yml.
+workflows:
+  hrbridge-ipa:
+    name: HRBridge unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: "main"
+        - pattern: "claude/*"
+      cancel_previous_builds: true
+    scripts:
+      - name: Unit tests (simulator)
+        script: ./scripts/ci-test.sh
+      - name: Build unsigned .ipa
+        script: ./scripts/ci-build-ipa.sh
+    artifacts:
+      - HRBridge.ipa

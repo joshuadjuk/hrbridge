@@ -11,30 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate project
-        run: xcodegen generate
-
       - name: Unit tests (simulator)
-        run: |
-          set -o pipefail
-          UDID=$(./scripts/pick-simulator.sh)
-          xcodebuild test -project HRBridge.xcodeproj -scheme HRBridge \
-            -destination "id=$UDID" \
-            CODE_SIGNING_ALLOWED=NO -quiet
+        run: ./scripts/ci-test.sh
 
       - name: Build unsigned .ipa
-        run: |
-          set -o pipefail
-          xcodebuild -project HRBridge.xcodeproj -scheme HRBridge \
-            -configuration Release -sdk iphoneos -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            -quiet build
-          mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/HRBridge.app Payload/
-          zip -qry HRBridge.ipa Payload
+        run: ./scripts/ci-build-ipa.sh
 
       - uses: actions/upload-artifact@v4
         with:
