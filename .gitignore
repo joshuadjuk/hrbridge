@@ -10,3 +10,8 @@ DerivedData/
 Payload/
 *.ipa
 .DS_Store
+# xtool / SwiftPM
+/xtool/
+.build/
+.bsp/
+.swiftpm/
