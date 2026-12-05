@@ -3,6 +3,7 @@ import UIKit
 
 struct ContentView: View {
     @ObservedObject private var ble = HRBridgeManager.shared
+    @ObservedObject private var heartbeat = HeartbeatUploader.shared
     @State private var share: ShareItem?
     @State private var confirmForget = false
 
@@ -49,6 +50,18 @@ struct ContentView: View {
                             share = ShareItem(urls: [url])
                         }
                     }
+                }
+
+                Section(header: Text("Dead man's switch")) {
+                    LabeledRow(title: "Heartbeat",
+                               value: heartbeat.enabled && !heartbeat.urlString.isEmpty ? "aktif" : "nonaktif")
+                    if let t = heartbeat.lastSentAt {
+                        LabeledRow(title: "Terakhir dikirim", value: TimeFormat.clock(t))
+                    }
+                    if let r = heartbeat.lastResult {
+                        Text(r).font(.footnote).foregroundColor(.secondary)
+                    }
+                    NavigationLink(destination: HeartbeatSettingsView()) { Text("Pengaturan heartbeat") }
                 }
 
                 Section(header: Text("Aksi")) {
@@ -151,6 +164,50 @@ struct LogView: View {
     private func scrollToEnd(_ proxy: ScrollViewProxy) {
         guard !log.lines.isEmpty else { return }
         proxy.scrollTo(log.lines.count - 1, anchor: .bottom)
+    }
+}
+
+struct HeartbeatSettingsView: View {
+    @ObservedObject private var heartbeat = HeartbeatUploader.shared
+    @State private var url = HeartbeatUploader.shared.urlString
+    @State private var enabled = HeartbeatUploader.shared.enabled
+
+    private var valid: Bool { HeartbeatUploader.buildURL(template: url, n: 0, m: 0) != nil }
+
+    var body: some View {
+        Form {
+            Section(header: Text("URL webhook"),
+                    footer: Text("Tempel URL webhook heartbeat dari Shortcut \"xwatch\", termasuk tokennya. "
+                                 + "Tulis {n} dan {m} di tempat nilai jumlah sampel dan umur sampel (menit); "
+                                 + "kalau tidak ada, app menambahkan ?n=…&m=… sendiri. Harus https.")) {
+                TextField("https://…", text: $url)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .disableAutocorrection(true)
+                    .font(.system(.footnote, design: .monospaced))
+                if !url.isEmpty && !valid {
+                    Text("URL tidak valid").foregroundColor(.red).font(.footnote)
+                }
+            }
+            Section(footer: Text("Heartbeat dikirim setiap ada data detak jantung baru dari jam "
+                                 + "(paling sering tiap 4 menit), juga saat app di background.")) {
+                Toggle("Kirim heartbeat", isOn: $enabled)
+                Button("Simpan") { heartbeat.configure(url: url, enabled: enabled) }
+                    .disabled(enabled && !valid)
+            }
+            Section {
+                Button("Kirim heartbeat tes") {
+                    heartbeat.configure(url: url, enabled: enabled)
+                    heartbeat.sendTest()
+                }
+                .disabled(!valid)
+                if let r = heartbeat.lastResult {
+                    Text(r).font(.footnote).foregroundColor(.secondary)
+                }
+            }
+        }
+        .navigationTitle("Heartbeat DMS")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

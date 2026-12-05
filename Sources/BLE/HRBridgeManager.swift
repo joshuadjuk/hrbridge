@@ -67,7 +67,7 @@ final class HRBridgeManager: NSObject, ObservableObject {
     private var minuteCount = 0
     private var writeErrors = 0
 
-    init(store: SampleStore = .shared, uploader: Uploader = NoopUploader()) {
+    init(store: SampleStore = .shared, uploader: Uploader = HeartbeatUploader.shared) {
         self.store = store
         self.uploader = uploader
         super.init()

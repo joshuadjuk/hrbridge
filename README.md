@@ -31,6 +31,7 @@ XWatch H4 ──BLE notify (2A37, ~2 dtk)──> iPhone (app HRBridge) ──[na
 | `docs/04-build-and-sideload.md` | Build di GitHub Actions (macOS runner) + install via Sideloadly/AltStore |
 | `docs/05-roadmap.md` | Tahapan kerja, checklist, dan pertanyaan terbuka |
 | `docs/06-xtool-wsl.md` | Build & install lokal dengan xtool di WSL (tanpa CI, tanpa Sideloadly) |
+| `docs/07-deadman-heartbeat.md` | Heartbeat ke dead man's switch (n8n); `docs/backend-dms-hrbridge.md` untuk pengelola backend |
 
 ## Batasan utama
 
