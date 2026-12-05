@@ -154,22 +154,28 @@ final class HeartbeatUploader: ObservableObject, Uploader {
 
     // MARK: - Helper (pure, dites di HeartbeatUploaderTests)
 
-    /// Ganti `{n}`/`{m}`; bila tidak ada placeholder, set query `n` & `m`. Hanya https.
+    /// Nilai `src` supaya backend (/status) tahu heartbeat berasal dari HRBridge.
+    static let source = "hrbridge"
+
+    /// Ganti `{n}`/`{m}`; bila tidak ada placeholder, set query `n` & `m`.
+    /// Selalu set `src=hrbridge` (menimpa `src` yang ada). Hanya https.
     static func buildURL(template: String, n: Int, m: Int) -> URL? {
         let t = template.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return nil }
-        if t.contains("{n}") || t.contains("{m}") {
-            let filled = t.replacingOccurrences(of: "{n}", with: String(n))
-                .replacingOccurrences(of: "{m}", with: String(m))
-            guard let url = URL(string: filled), url.scheme?.lowercased() == "https" else { return nil }
-            return url
-        }
-        guard var c = URLComponents(string: t), c.scheme?.lowercased() == "https", c.host != nil else {
+        let usesPlaceholders = t.contains("{n}") || t.contains("{m}")
+        let filled = usesPlaceholders
+            ? t.replacingOccurrences(of: "{n}", with: String(n)).replacingOccurrences(of: "{m}", with: String(m))
+            : t
+        guard var c = URLComponents(string: filled), c.scheme?.lowercased() == "https", c.host != nil else {
             return nil
         }
-        var items = (c.queryItems ?? []).filter { $0.name != "n" && $0.name != "m" }
-        items.append(URLQueryItem(name: "n", value: String(n)))
-        items.append(URLQueryItem(name: "m", value: String(m)))
+        var items = (c.queryItems ?? []).filter { $0.name != "src" }
+        if !usesPlaceholders {
+            items.removeAll { $0.name == "n" || $0.name == "m" }
+            items.append(URLQueryItem(name: "n", value: String(n)))
+            items.append(URLQueryItem(name: "m", value: String(m)))
+        }
+        items.append(URLQueryItem(name: "src", value: source))
         c.queryItems = items
         return c.url
     }

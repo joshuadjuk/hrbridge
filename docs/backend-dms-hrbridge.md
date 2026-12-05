@@ -13,6 +13,7 @@ disarankan. Sesuai aturan HomeLabJo, workflow DMS hanya diubah dengan persetujua
 | `n` | Jumlah sampel detak jantung **valid** dalam **180 menit** terakhir (integer ≥ 0) |
 | `m` | Umur sampel valid terakhir dalam **menit** (integer ≥ 0; `99999` = belum pernah ada sampel) |
 | token | Parameter token yang sama persis dengan Shortcut (ikut di URL yang ditempel user) |
+| `src` | Selalu `hrbridge` (ditambahkan app; menimpa `src` lain di URL). Shortcut tidak mengirim `src` |
 | Parameter lain | Tidak ada. Nama parameter token mengikuti URL Shortcut apa adanya |
 
 Definisi "valid" di sisi app: `bpm > 0` **dan** sensor contact jam tidak bernilai `false`
@@ -50,10 +51,8 @@ Dampak: jumlah eksekusi workflow dari node Heartbeat naik ke ±288/hari, dan sta
 
 Urut dari yang paling berguna:
 
-1. **Catat sumber heartbeat.** Terima parameter opsional `src` (mis. `src=hrbridge` / `src=shortcut`) dan
-   tampilkan di `/status` (contoh: "heartbeat terakhir: 14:35 via HRBridge, umur sampel 0 mnt"). App belum
-   mengirim `src`; bisa ditambahkan di app dalam beberapa baris begitu backend siap. Parameter tak dikenal
-   saat ini seharusnya diabaikan, tapi mohon dikonfirmasi bahwa validasi tidak menolak query tambahan.
+1. **Catat sumber heartbeat.** App **sudah mengirim** `src=hrbridge`. Simpan dan tampilkan di `/status`
+   (contoh: "heartbeat terakhir: 14:35 via HRBridge, umur sampel 0 mnt"); heartbeat tanpa `src` = Shortcut.
 2. **Kurangi tulis static data.** Bila 288 eksekusi/hari terasa berat: abaikan heartbeat yang datang
    < 10 menit sejak heartbeat valid terakhir **saat sudah tahap 0** (cukup perbarui `lastAlive` di memori
    eksekusi berikutnya), tapi tetap proses langsung bila tahap ≥ 1 agar recovery cepat.

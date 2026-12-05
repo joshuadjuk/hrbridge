@@ -13,7 +13,9 @@ HRBridge bisa menggantikan Shortcut iPhone **"xwatch"** sebagai pengirim heartbe
 - Parameter, meniru Shortcut:
   - `n` = jumlah sampel valid dalam **180 menit** terakhir (dihitung sejak app terakhir dihidupkan;
     setelah app di-restart iOS, `n` mulai dari 0 lagi),
-  - `m` = umur sampel valid terakhir dalam **menit** (tersimpan di UserDefaults; `99999` bila belum pernah).
+  - `m` = umur sampel valid terakhir dalam **menit** (tersimpan di UserDefaults; `99999` bila belum pernah),
+  - `src=hrbridge` (selalu ditambahkan, menimpa `src` yang mungkin ada di URL) supaya `/status` di bot
+    bisa menampilkan sumber heartbeat.
 - Berjalan juga di background (dibangunkan iOS oleh notifikasi BLE; request dibungkus
   `beginBackgroundTask`). **Tidak** berjalan bila app di-force-quit atau setelah iPhone restart sampai
   app dibuka lagi.
