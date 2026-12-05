@@ -8,7 +8,8 @@ Mencatat data detak jantung (heart rate) dari smartwatch **Infinix XWatch H4** s
 |---|---|
 | Riset BLE jam | ✅ Selesai. Jam memakai Heart Rate Service standar (0x180D), notify tiap ~2 detik |
 | App iOS (bridge) | 🚧 Tahap sekarang |
-| Build tanpa Mac (GitHub Actions + sideload) | 🚧 Tahap sekarang |
+| Build tanpa Mac: lokal via xtool di WSL | ✅ Jalan (build + install ke iPhone dari WSL) |
+| Build tanpa Mac: GitHub Actions + sideload | 🚧 Tahap sekarang |
 | Server / database / dashboard | ⏸️ Ditunda. Dibahas setelah infra bawah jadi |
 
 ## Gambaran besar
@@ -29,9 +30,10 @@ XWatch H4 ──BLE notify (2A37, ~2 dtk)──> iPhone (app HRBridge) ──[na
 | `docs/03-ios-app-spec.md` | Spesifikasi app iOS: perilaku BLE, background, penyimpanan, UI |
 | `docs/04-build-and-sideload.md` | Build di GitHub Actions (macOS runner) + install via Sideloadly/AltStore |
 | `docs/05-roadmap.md` | Tahapan kerja, checklist, dan pertanyaan terbuka |
+| `docs/06-xtool-wsl.md` | Build & install lokal dengan xtool di WSL (tanpa CI, tanpa Sideloadly) |
 
 ## Batasan utama
 
-- **Tidak ada Mac.** Semua build iOS dilakukan di GitHub Actions; project Xcode dibuat dengan XcodeGen.
+- **Tidak ada Mac.** Build lokal memakai xtool di WSL (`docs/06`); build CI memakai GitHub Actions/Codemagic dengan project Xcode dari XcodeGen (`docs/04`).
 - **Apple ID gratis.** App sideload kedaluwarsa tiap 7 hari, maksimal 3 app aktif.
 - **Server belum ditentukan.** App harus berguna sendiri dulu (data tersimpan lokal), dengan lapisan upload yang bisa dipasang belakangan.

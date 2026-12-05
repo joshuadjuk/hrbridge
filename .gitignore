@@ -15,3 +15,7 @@ Payload/
 .build/
 .bsp/
 .swiftpm/
+
+# Xcode installer untuk xtool setup (jangan di-commit)
+*.xip
+*.aea

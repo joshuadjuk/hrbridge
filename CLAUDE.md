@@ -10,8 +10,11 @@ Baca dulu `docs/01-hardware-findings.md` dan `docs/03-ios-app-spec.md` sebelum m
 
 - **User tidak punya Mac.** Xcode tidak bisa dijalankan lokal. Jangan menyarankan langkah yang membutuhkan Xcode GUI.
 - **Project Xcode TIDAK di-commit.** File `.xcodeproj` dibuat oleh **XcodeGen** dari `project.yml` (di CI). Tambahkan `*.xcodeproj` ke `.gitignore`.
-- **Build hanya lewat GitHub Actions** (`runs-on: macos-latest`), menghasilkan `.ipa` **tanpa signing**. Signing + install dilakukan user dengan Sideloadly/AltStore memakai Apple ID gratis.
-- Karena siklus debug lambat (push → build CI → download → sideload), **kode harus benar sejak awal**:
+- **Dua jalur build** (keduanya harus tetap jalan, jadi file baru di `Sources/` otomatis ikut di keduanya):
+  1. **Lokal dengan xtool di WSL** (jalur utama untuk debug, lihat `docs/06-xtool-wsl.md`): `xtool dev` mem-build dari `Package.swift` + `xtool.yml` + `AppInfo.plist`, signing dengan Apple ID gratis, lalu install langsung ke iPhone. iPhone tersambung lewat Apple Mobile Device Service Windows + relay `socat` (`scripts/wsl-usbmuxd-relay.sh`). **Jangan menyarankan usbipd untuk iPhone**: transfer besar rusak dan install macet di `[Connecting]`.
+  2. **GitHub Actions / Codemagic** (`runs-on: macos-latest`) via XcodeGen (`project.yml`), menghasilkan `.ipa` **tanpa signing** untuk di-sideload dengan Sideloadly/AltStore. Unit test (`xcodebuild test` di simulator) hanya jalan di jalur ini.
+- Info.plist ada di dua tempat: `AppInfo.plist` (xtool) dan `info.properties` di `project.yml` (XcodeGen). **Ubah keduanya** bila menambah key Info.plist.
+- Kalau `xtool dev` tidak bisa dijalankan dari sesi Claude, anggap siklus debug lambat, jadi **kode harus benar sejak awal**:
   - Hindari dependency eksternal (tanpa CocoaPods; SPM hanya kalau benar-benar perlu).
   - Pakai API Apple yang stabil (CoreBluetooth, Foundation, SwiftUI).
   - Tambahkan **logging ke layar & file** supaya user bisa melaporkan masalah tanpa debugger.
@@ -30,7 +33,9 @@ Baca dulu `docs/01-hardware-findings.md` dan `docs/03-ios-app-spec.md` sebelum m
 ├── CLAUDE.md
 ├── README.md
 ├── docs/
-├── project.yml                 # XcodeGen spec
+├── project.yml                 # XcodeGen spec (CI)
+├── Package.swift, xtool.yml, AppInfo.plist   # build lokal xtool
+├── scripts/                    # ci-*.sh, wsl-setup-xtool.sh, wsl-usbmuxd-relay.sh
 ├── Sources/
 │   ├── HRBridgeApp.swift       # @main SwiftUI App
 │   ├── BLE/

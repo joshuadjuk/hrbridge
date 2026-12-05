@@ -1,0 +1,2 @@
+# Skrip shell dijalankan di WSL/macOS: wajib LF
+*.sh text eol=lf

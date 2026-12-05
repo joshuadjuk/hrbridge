@@ -1,5 +1,9 @@
 # 04: Build Tanpa Mac & Sideload
 
+> **Ada jalur yang lebih cepat:** build & install langsung dari WSL dengan xtool, tanpa CI dan tanpa
+> Sideloadly. Lihat `docs/06-xtool-wsl.md`. Dokumen ini tetap berlaku untuk build CI (`.ipa` tanpa
+> signing) dan unit test di simulator.
+
 ## Alur
 
 ```
